@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloks-Matilam Language Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #508891 0%, #5aabb8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #508891;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #508891;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #508891;
+            background: white;
+            color: #508891;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #508891;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #508891;
+        }
+
+        .output-area {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 120px;
+            font-size: 16px;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        .output-area.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .convert-btn {
+            background: linear-gradient(135deg, #508891 0%, #5aabb8 100%);
+            color: white;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤣 مترجم اللغة الماتيلامية العظمى</h1>
+        <p class="subtitle">تحويل النص من لغة مفهومة الى ماتيلامية</p>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="encode">تعقيد</button>
+            <button class="mode-btn" data-mode="decode">تبسيط</button>
+        </div>
+
+        <div class="input-group">
+            <label for="inputText">:النص</label>
+            <textarea id="inputText" placeholder="...اكتب النص هنا"></textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="outputText">:النتيجة</label>
+            <div id="outputText" class="output-area empty">...تظهر النتيجة هنا</div>
+        </div>
+
+        <div class="button-group">
+            <button class="convert-btn" onclick="convert()">تحويل</button>
+            <button class="copy-btn" onclick="copyOutput()">نسخ</button>
+            <button class="clear-btn" onclick="clearAll()">مسح</button>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let currentMode = 'encode';
+
+        // Character mapping for weird Unicode characters
+        const weirdMaps = {
+            // Latin characters to fancy Unicode variants
+            'a': ['ą', 'ā', 'ă', 'ã', 'å', 'ǎ', 'ȧ', 'ạ'],
+            'b': ['ḃ', 'ḅ', 'ḇ', 'ƀ', 'ɓ'],
+            'c': ['ć', 'ĉ', 'ċ', 'č', 'ç', 'ḉ'],
+            'd': ['ď', 'ḋ', 'ḍ', 'ḏ', 'ḑ', 'ḓ', 'đ'],
+            'e': ['ę', 'ē', 'ĕ', 'ė', 'ë', 'ě', 'ȩ', 'ẹ'],
+            'f': ['ḟ', 'ƒ'],
+            'g': ['ğ', 'ġ', 'ģ', 'ḡ', 'ǧ', 'ǥ'],
+            'h': ['ĥ', 'ḣ', 'ḥ', 'ḧ', 'ḩ', 'ḫ', 'ħ'],
+            'i': ['į', 'ī', 'ĭ', 'ì', 'í', 'î', 'ï', 'ǐ', 'ị'],
+            'j': ['ĵ', 'ǰ', 'ɉ'],
+            'k': ['ķ', 'ḱ', 'ḳ', 'ḵ', 'ǩ'],
+            'l': ['ĺ', 'ļ', 'ľ', 'ḷ', 'ḹ', 'ḻ', 'ḽ', 'ł'],
+            'm': ['ḿ', 'ṁ', 'ṃ'],
+            'n': ['ń', 'ņ', 'ň', 'ṅ', 'ṇ', 'ṉ', 'ṋ', 'ñ'],
+            'o': ['ǫ', 'ō', 'ŏ', 'ő', 'ȯ', 'ȱ', 'ọ', 'ø'],
+            'p': ['ṕ', 'ṗ', 'ᵽ'],
+            'q': ['ʠ'],
+            'r': ['ŕ', 'ŗ', 'ř', 'ṙ', 'ṛ', 'ṝ', 'ṟ'],
+            's': ['ś', 'ŝ', 'ş', 'š', 'ṡ', 'ṣ', 'ṥ', 'ṧ', 'ṩ'],
+            't': ['ţ', 'ť', 'ṫ', 'ṭ', 'ṯ', 'ṱ', 'ŧ'],
+            'u': ['ų', 'ū', 'ŭ', 'ů', 'ű', 'ǔ', 'ụ', 'ư'],
+            'v': ['ṽ', 'ṿ'],
+            'w': ['ŵ', 'ẁ', 'ẃ', 'ẅ', 'ẇ', 'ẉ'],
+            'x': ['ẋ', 'ẍ'],
+            'y': ['ý', 'ŷ', 'ÿ', 'ẏ', 'ỳ', 'ỵ', 'ỷ', 'ỹ'],
+            'z': ['ź', 'ż', 'ž', 'ẑ', 'ẓ', 'ẕ'],
+            // Arabic character mappings
+            'ا': ['أ', 'إ', 'آ', 'ٱ'],
+            'ب': ['ٮ'],
+            'ت': ['ة', 'ث'],
+            'ح': ['خ', 'ج'],
+            'د': ['ذ'],
+            'ر': ['ز'],
+            'س': ['ش'],
+            'ص': ['ض'],
+            'ط': ['ظ'],
+            'ع': ['غ'],
+            'ف': ['ڡ'],
+            'ق': ['ٯ'],
+            'ك': ['ک', 'ڪ'],
+            'ل': ['ڵ'],
+            'م': ['ۻ'],
+            'ن': ['ں'],
+            'ه': ['ۀ', 'ە'],
+            'و': ['ۆ', 'ۇ', 'ۉ'],
+            'ي': ['ى', 'ی', 'ێ', 'ے']
+        };
+
+        // Build reverse map for decoding
+        const reverseMap = {};
+        for (const [key, variants] of Object.entries(weirdMaps)) {
+            variants.forEach(variant => {
+                reverseMap[variant] = key;
+            });
+        }
+
+        // Mode switching
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+                clearAll();
+            });
+        });
+
+        // Encoding function
+        function encode(text) {
+            let result = '';
+            let buffer = [];
+            
+            // Convert to Base64 first for better transformation
+            const encoded = btoa(unescape(encodeURIComponent(text)));
+            
+            for (let char of encoded) {
+                const lower = char.toLowerCase();
+                
+                if (weirdMaps[lower]) {
+                    // Use character code to deterministically select variant
+                    const variants = weirdMaps[lower];
+                    const index = char.charCodeAt(0) % variants.length;
+                    const weirdChar = variants[index];
+                    
+                    // Preserve case
+                    buffer.push(char === char.toUpperCase() && lower !== char ? 
+                        weirdChar.toUpperCase() : weirdChar);
+                } else {
+                    buffer.push(char);
+                }
+                
+                // Add word breaks for readability
+                if (buffer.length >= 4 && Math.random() > 0.6) {
+                    result += buffer.join('') + ' ';
+                    buffer = [];
+                }
+            }
+            
+            if (buffer.length > 0) {
+                result += buffer.join('');
+            }
+            
+            return result.trim();
+        }
+
+        // Decoding function
+        function decode(text) {
+            try {
+                // Remove spaces
+                let cleaned = text.replace(/\s+/g, '');
+                
+                // Convert weird characters back
+                let normalized = '';
+                for (let char of cleaned) {
+                    if (reverseMap[char.toLowerCase()]) {
+                        const original = reverseMap[char.toLowerCase()];
+                        normalized += char === char.toUpperCase() && char.toLowerCase() !== char ? 
+                            original.toUpperCase() : original;
+                    } else {
+                        normalized += char;
+                    }
+                }
+                
+                // Decode from Base64
+                const decoded = decodeURIComponent(escape(atob(normalized)));
+                return decoded;
+            } catch (e) {
+                return '...حدث خطأ تأكد من النص ❌';
+            }
+        }
+
+        // Convert function
+        function convert() {
+            const input = document.getElementById('inputText').value;
+            const output = document.getElementById('outputText');
+            
+            if (!input.trim()) {
+                showNotification('⚠️ Please enter some text first!', '#ff9800');
+                return;
+            }
+            
+            let result;
+            if (currentMode === 'encode') {
+                result = encode(input);
+            } else {
+                result = decode(input);
+            }
+            
+            output.textContent = result;
+            output.classList.remove('empty');
+            showNotification('✅ تم التحويل بنجاح', '#28a745');
+        }
+
+        // Copy to clipboard
+        function copyOutput() {
+            const output = document.getElementById('outputText');
+            
+            if (output.classList.contains('empty') || !output.textContent) {
+                showNotification('⚠️ اكتب شيئا', '#ff9800');
+                return;
+            }
+            
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                showNotification('📋 تم!', '#28a745');
+            }).catch(() => {
+                showNotification('❌ حدث خلل', '#dc3545');
+            });
+        }
+
+        // Clear all
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            const output = document.getElementById('outputText');
+            output.textContent = '...تظهر النتيجة هنا';
+            output.classList.add('empty');
+        }
+
+        // Show notification
+        function showNotification(message, color) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.style.background = color;
+            notif.classList.add('show');
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3000);
+        }
+
+        // Allow Enter key to convert (with Shift+Enter for new line)
+        document.getElementById('inputText').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                convert();
+            }
+        });
+    </script>
+</body>
+</html>
