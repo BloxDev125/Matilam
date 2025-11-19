@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كروما-غليف | مشفر البيانات المرئي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Added Cairo font for Arabic support -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Added Cairo for Arabic text */
+            font-family: 'Cairo', 'Space Mono', monospace;
+            background: #050505;
+            color: #00ff9d;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Scanline effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 157, 0.03) 0px,
+                transparent 1px,
+                transparent 2px,
+                rgba(0, 255, 157, 0.03) 3px
+            );
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Grid background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 157, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 157, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 4px; /* Reduced slightly for Arabic */
+            text-shadow: 
+                0 0 10px #00ff9d,
+                0 0 20px #00ff9d,
+                2px 2px 0 rgba(0, 255, 157, 0.3);
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-2px, 2px); }
+            92% { transform: translate(2px, -2px); }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .cyber-border {
+            position: relative;
+            padding: 30px;
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #00ff9d;
+        }
+
+        /* Adjusted border logic for RTL if needed, but absolute positioning works fine */
+        .cyber-border::before,
+        .cyber-border::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ff9d;
+        }
+
+        .cyber-border::before {
+            top: -2px;
+            right: -2px; /* Changed from left to right for Arabic consistency */
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .cyber-border::after {
+            bottom: -2px;
+            left: -2px; /* Changed from right to left */
+            border-right: none;
+            border-top: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #00ff9d;
+            padding-bottom: 10px;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: #000;
+            color: #00ff9d;
+            border: 1px solid #00ff9d;
+            padding: 15px;
+            font-family: 'Cairo', monospace;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        textarea::placeholder {
+            color: #004d2e;
+        }
+
+        button {
+            background: transparent;
+            color: #00ff9d;
+            border: 2px solid #00ff9d;
+            padding: 12px 30px;
+            font-family: 'Cairo', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px; /* Swapped margin for RTL */
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #00ff9d;
+            color: #050505;
+            box-shadow: 0 0 20px #00ff9d;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            background: #000;
+            border: 1px solid #00ff9d;
+            padding: 20px;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .upload-zone {
+            border: 2px dashed #00ff9d;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 255, 157, 0.05);
+        }
+
+        .upload-zone:hover {
+            background: rgba(0, 255, 157, 0.1);
+            border-color: #00ff9d;
+        }
+
+        .upload-zone input {
+            display: none;
+        }
+
+        .decoded-output {
+            background: #000;
+            color: #00ff9d;
+            border: 1px solid #00ff9d;
+            padding: 20px;
+            min-height: 100px;
+            font-size: 1.2rem;
+            word-wrap: break-word;
+            margin-top: 15px;
+        }
+
+        .info {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>كروما-غليف</h1>
+        <div class="subtitle">نظام تشفير البيانات المرئي</div>
+
+        <div class="grid">
+            <div class="cyber-border">
+                <div class="section-title">[ تشفير النص ]</div>
+                <textarea id="inputText" placeholder="أدخل النص، الرموز التعبيرية، العربية، الرموز... أي شيء ✨🚀"></textarea>
+                <button onclick="encode()">توليد الصورة</button>
+                <button onclick="downloadImage()">تحميل (PNG)</button>
+                <div class="info">يدعم: العربية، الإيموجي، الرموز الخاصة</div>
+            </div>
+
+            <div class="cyber-border">
+                <div class="section-title">[ المعاينة ]</div>
+                <div class="canvas-container">
+                    <canvas id="canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="cyber-border">
+            <div class="section-title">[ قراءة الصورة (فك التشفير) ]</div>
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept="image/*" onchange="decodeImage(event)">
+                <p>اضغط هنا لرفع صورة "كروما-غليف"</p>
+                <div class="info">ارفع صورة PNG تم إنشاؤها سابقاً لكشف النص المخفي</div>
+            </div>
+            <div class="decoded-output" id="decodedText">النص المخفي سيظهر هنا...</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const blockSize = 20;
+        let currentImageData = null;
+
+        function encode() {
+            const text = document.getElementById('inputText').value;
+            if (!text) {
+                alert('الرجاء إدخال نص أولاً!');
+                return;
+            }
+
+            // Convert text to UTF-8 bytes
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(text);
+
+            // Calculate grid size
+            const totalBlocks = bytes.length;
+            const gridSize = Math.ceil(Math.sqrt(totalBlocks));
+
+            // Set canvas size
+            canvas.width = gridSize * blockSize;
+            canvas.height = gridSize * blockSize;
+
+            // Fill background
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw each byte as a colored block
+            for (let i = 0; i < bytes.length; i++) {
+                const byte = bytes[i];
+                const x = (i % gridSize) * blockSize;
+                const y = Math.floor(i / gridSize) * blockSize;
+
+                // Steel-blue/grayscale palette
+                const r = Math.floor(byte / 3);
+                const g = Math.floor(byte / 3);
+                const b = byte;
+
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.fillRect(x, y, blockSize, blockSize);
+            }
+
+            currentImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        }
+
+        function downloadImage() {
+            if (!currentImageData) {
+                alert('الرجاء توليد صورة أولاً!');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.download = 'chroma-glyph.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function decodeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Draw image to canvas
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+
+                    // Get pixel data
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const pixels = imageData.data;
+
+                    const gridSize = Math.floor(canvas.width / blockSize);
+                    const bytes = [];
+
+                    // Sample center of each block
+                    for (let row = 0; row < gridSize; row++) {
+                        for (let col = 0; col < gridSize; col++) {
+                            const centerX = col * blockSize + Math.floor(blockSize / 2);
+                            const centerY = row * blockSize + Math.floor(blockSize / 2);
+                            const pixelIndex = (centerY * canvas.width + centerX) * 4;
+
+                            const blue = pixels[pixelIndex + 2];
+                            if (blue > 0) {
+                                bytes.push(blue);
+                            }
+                        }
+                    }
+
+                    // Decode bytes to text
+                    try {
+                        const decoder = new TextDecoder();
+                        const uint8Array = new Uint8Array(bytes);
+                        const decodedText = decoder.decode(uint8Array);
+                        document.getElementById('decodedText').textContent = decodedText;
+                    } catch (error) {
+                        document.getElementById('decodedText').textContent = 'خطأ في قراءة البيانات: ' + error.message;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
